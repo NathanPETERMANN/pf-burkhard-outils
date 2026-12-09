@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Fiche de mission · PF BURKHARD</title>
+<!-- Fiches de mission PF BURKHARD (copie exacte des Word I01 / I02 de Nathan, unités Word : twips et demi-points).
+     Les infos arrivent APRÈS le # de l'adresse (jamais envoyées à un serveur) : #<JSON encodé>.
+     m = i01 | i02 | urne | amb | sarre | semaine. Rien n'est enregistré : la page ne fait qu'afficher et imprimer. -->
+<style>
+@page{size:A4 portrait;margin:0}
+@page land{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e8e4;font-family:Arial,Helvetica,sans-serif;color:#000}
+.bar{position:sticky;top:0;background:#1d1f23;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:2}
+.bar button{font:600 15px Arial;padding:8px 18px;border-radius:18px;border:0;background:#f3c26b;color:#1d1f23;cursor:pointer}
+.bar span{opacity:.8}
+.page{width:595.3pt;height:841.9pt;background:#fff;margin:16px auto;padding:14.15pt 28.35pt;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
+.page.l{width:841.9pt;height:595.3pt;page:land;padding:22pt 28pt}
+table{border-collapse:collapse;table-layout:fixed}
+td{border:.5pt solid #000;padding:1.5pt 4pt 0;vertical-align:top;overflow:hidden;line-height:1.08}
+.lab{font-weight:700;text-transform:uppercase;white-space:nowrap}
+.val{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.T{font-size:22pt;font-weight:700;color:#fff;vertical-align:middle;line-height:1}
+.ck{vertical-align:middle;font-size:12pt;white-space:nowrap}
+.P{font-size:12pt;font-weight:700;text-align:center;vertical-align:middle}
+.pn{font-size:14pt;vertical-align:middle;white-space:nowrap}
+.pn b{float:right;font-weight:400}
+.cut{height:12pt}
+.cb{cursor:pointer}
+[contenteditable]{outline:none;min-height:1em}
+[contenteditable]:hover{background:rgba(243,194,107,.25)}
+[contenteditable]:focus{background:rgba(243,194,107,.35)}
+.pn .ed{display:inline-block;min-width:60%}
+.bar select{font:14px Arial;padding:6px 10px;border-radius:14px;border:0}
+.chooser{max-width:640px;margin:50px auto;background:#fff;border-radius:16px;padding:28px;font:15px Arial}
+.chooser button{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 18px;border-radius:12px;border:1px solid #e3e1dc;background:#f6f5f2;font:600 16px Arial;cursor:pointer}
+@media print{[contenteditable]:hover,[contenteditable]:focus{background:none}}
+.wk td{font-size:11pt}
+.wk .h{font-weight:700;font-size:9pt;text-align:center;vertical-align:middle}
+.wk .it{font-size:13pt;line-height:1.25;margin-bottom:4pt}
+.sub{font-size:9.5pt;font-weight:700;margin:12pt 0 4pt}
+.err{max-width:600px;margin:60px auto;font:16px Arial;background:#fff;padding:24px;border-radius:12px}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;break-after:page}}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">🖨️ Imprimer</button><span id="info">Recto A4 · noir et blanc possible · format de la fiche Word</span></div>
+<div id="out"></div>
+<script>
+// ---------- données
+let D={};
+try{ D=JSON.parse(decodeURIComponent(location.hash.slice(1)||"{}")); }catch(e){ D={}; }
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const g=k=>esc(D[k]??"");
+const tw=t=>(t/20)+"pt";          // twips -> points
+const hp=h=>(h/2)+"pt";            // demi-points Word -> points
+const box="☐";
+// cellule « étiquette + valeur » comme dans le Word
+function cell(span,{lab="",val="",ls=15,vs=28,col="#000",lc="#555555",fill="",style="",b=true}={}){
+  return `<td colspan="${span}" style="${fill?`background:#${fill};`:""}${style}">`+
+    (lab?`<div class="lab" style="font-size:${hp(ls)};color:${lc}">${lab}</div>`:"")+
+    `<div class="val" contenteditable="true" spellcheck="false" style="font-size:${hp(vs)};color:${col};font-weight:${b?700:400}">${val||"&#8203;"}</div></td>`;
+}
+const head=(span,titre,fill,sz=44)=>`<td colspan="${span}" class="T" style="background:#${fill};font-size:${hp(sz)}">${titre}</td>`;
+const row=(h,inner)=>`<tr style="height:${tw(h)}">${inner}</tr>`;
+const grid=cols=>`<colgroup>${cols.map(c=>`<col style="width:${tw(c)}">`).join("")}</colgroup>`;
+const tbl=(cols,rows)=>`<table style="width:${tw(cols.reduce((a,b)=>a+b,0))}">${grid(cols)}${rows.join("")}</table>`;
+const cb=on=>`<span class="cb" title="Cliquer pour cocher">${on?"☒":box}</span>`;
+const chk=(on,txt)=>`${cb(on)} ${txt}`;
+const opt=k=>(";"+(D.opt||"")+";").toLowerCase().includes(";"+k+";");
+const ouiNon=(v,txt,sz=22)=>`<span style="font-size:${hp(sz)}">${txt}&nbsp;&nbsp; ${cb(v==="oui")} Oui &nbsp;&nbsp; ${cb(v==="non")} Non</span>`;
+function porteurs(span1,span2,span3,fill,col,lignes=1){
+  const P=(D.por||"").split(/[;,]/).map(s=>s.trim()).filter(Boolean);
+  let r=[];
+  for(let i=0;i<lignes;i++){
+    const a=P[i*2]||"", b=P[i*2+1]||"";
+    r.push(row(396,`<td colspan="${span1}" class="P" style="background:#${fill};color:#${col}">${i===0?"PORTEURS":""}</td>`+
+      `<td colspan="${span2}" class="pn"><span class="ed" contenteditable="true">${esc(a)||"&#8203;"}</span><b style="color:#${col}">${cb(false)}</b></td><td colspan="${span3}" class="pn"><span class="ed" contenteditable="true">${esc(b)||"&#8203;"}</span><b style="color:#${col}">${cb(false)}</b></td>`));
+  }
+  return r;
+}
+const G20=Array(20).fill(538);
+const GI02=[2155,539,1077,1077,539,1077,539,1077,2693];
+
+// ---------- I01 : mise en bière (haut) + cérémonie (bas), copie du Word
+function i01(){
+  const B="244F65",BL="DCE8EF",V="2F6B3F",VL="DDEBDF";
+  const meb=tbl(G20,[
+    row(737,head(9,"MISE EN BIÈRE",B)+cell(6,{lab:"RDV DÉPÔT",val:g("rdv"),b:false,fill:BL})+cell(5,{lab:"À",val:g("j"),b:false,fill:BL})),
+    row(737,cell(20,{lab:"OBSÈQUES DE",val:g("n"),vs:32})),
+    row(907,cell(20,{lab:"LIEU DE REPOS",val:g("repos"),ls:20,vs:44,col:"#"+B,lc:"#"+B})),
+    row(1020,cell(7,{lab:"CERCUEIL",val:g("cerc"),ls:20,vs:44,col:"#"+B,lc:"#"+B})+cell(6,{lab:"CAPITON",val:g("cap"),ls:20,vs:44,col:"#"+B,lc:"#"+B})+cell(7,{lab:"EMBLÈME",val:g("emb"),ls:20,vs:44,col:"#"+B,lc:"#"+B})),
+    row(453,["fleurs","photo","bijoux","tenture","registre"].map(k=>`<td colspan="4" class="ck">${chk(opt(k),k[0].toUpperCase()+k.slice(1))}</td>`).join("")),
+    row(850,cell(7,{lab:"PRÉSENCE FAMILLE",val:g("pf"),vs:30})+cell(6,{lab:"SCELLÉS",val:g("sc")})+cell(7,{lab:"TÉL POUVOIR",val:g("tel"),vs:22,b:false})),
+    row(850,cell(20,{lab:"TRANSPORT APRÈS MISE EN BIÈRE",val:g("tr"),ls:20,vs:44,col:"#"+B,lc:"#"+B})),
+    row(1871,`<td colspan="20" style="font-size:14pt;white-space:pre-wrap" contenteditable="true">${g("note")}</td>`),
+    ...porteurs(4,8,8,BL,B,1)
+  ]);
+  const cer=tbl(G20,[
+    row(737,head(9,"CÉRÉMONIE",V)+cell(6,{lab:"RDV DÉPÔT",val:g("rdv2"),b:false,fill:VL})+cell(5,{lab:"À",val:g("j2"),b:false,fill:VL})),
+    row(737,cell(20,{lab:"OBSÈQUES DE",val:g("n"),vs:32})),
+    row(1077,cell(20,{lab:"TRANSPORT APRÈS MISE EN BIÈRE",val:g("tr"),ls:20,vs:44,col:"#"+V,lc:"#"+V})),
+    row(1020,cell(14,{lab:"EN L’ÉGLISE DE",val:g("egl"),ls:20,vs:44,col:"#"+V,lc:"#"+V})+cell(6,{lab:"À",val:g("cer"),ls:20,vs:36,col:"#"+V,lc:"#"+V})),
+    row(396,`<td colspan="10" class="ck" style="font-size:9pt">${ouiNon(D.dons,"Boîte à dons")}</td><td colspan="10" class="ck" style="font-size:9pt">${ouiNon(D.croix,"Croix de remarque")}</td>`),
+    row(963,cell(14,{lab:"INHUMATION AU CIMETIÈRE DE",val:g("cim"),ls:20,vs:44,col:"#"+V,lc:"#"+V})+cell(6,{lab:"PAR",val:g("par")})),
+    row(963,cell(20,{lab:"CRÉMATION À",val:g("cre"),ls:20,vs:44,col:"#"+V,lc:"#"+V})),
+    row(1077,`<td colspan="20" style="font-size:14pt;white-space:pre-wrap" contenteditable="true">${g("note2")}</td>`),
+    ...porteurs(4,8,8,VL,V,2)
+  ]);
+  return `<div class="page">${meb}<div class="cut"></div>${cer}</div>`;
+}
+// ---------- I02 : crématorium, copie du Word (demi-A4)
+function i02(){
+  const O="A4501A",OL="F7E3D5";
+  return `<div class="page">`+tbl(GI02,[
+    row(737,head(4,"CRÉMATORIUM",O)+cell(4,{lab:"RDV DÉPÔT",val:g("rdv"),b:false,fill:OL})+cell(1,{lab:"À",val:g("j"),b:false,fill:OL})),
+    row(737,cell(9,{lab:"OBSÈQUES DE",val:g("n"),vs:32})),
+    row(1134,cell(9,{lab:"TRANSPORT APRÈS MISE EN BIÈRE",val:g("tr"),ls:20,vs:44,col:"#"+O,lc:"#"+O})),
+    row(1020,cell(7,{lab:"CRÉMATORIUM DE",val:g("cre"),ls:20,vs:44,col:"#"+O,lc:"#"+O})+cell(2,{lab:"CRÉMATION À",val:g("creh"),ls:20,vs:36,col:"#"+O,lc:"#"+O})),
+    row(850,cell(3,{lab:"LEVÉE DU CORPS À",val:g("lev"),vs:30})+cell(4,{lab:"ARRIVÉE AVANT",val:g("arr"),vs:30})+cell(2,{lab:"TÉL POUVOIR",val:g("tel"),vs:22,b:false})),
+    row(453,`<td colspan="2" class="ck">${chk(opt("famille"),"Famille présente")}</td><td colspan="3" class="ck">${chk(opt("urne"),"Urne")}</td><td colspan="3" class="ck">${chk(opt("fleurs"),"Fleurs")}</td><td colspan="1" class="ck">${chk(opt("photo"),"Photo")}</td>`),
+    row(2268,`<td colspan="9" style="font-size:14pt;white-space:pre-wrap" contenteditable="true">${g("note")}</td>`),
+    ...porteurs(1,5,3,OL,O,1)
+  ])+`</div>`;
+}
+// ---------- modèles 3 à 5 : même gabarit que l'I02 (demi-A4), validés par Nathan le 09/12
+function demi(titre,C,CL,lignes,cases,porteursOn=true){
+  const r=[row(737,head(4,titre,C,titre.length>18?30:44)+cell(4,{lab:lignes.rdvLab||"RDV DÉPÔT",val:g("rdv"),b:false,fill:CL})+cell(1,{lab:"À",val:g("j"),b:false,fill:CL})),
+           row(737,cell(9,{lab:lignes.nLab||"OBSÈQUES DE",val:g("n"),vs:32}))];
+  for(const [l1,k1,l2,k2,small] of lignes.big)
+    r.push(row(1020,cell(7,{lab:l1,val:g(k1),ls:20,vs:44,col:"#"+C,lc:"#"+C})+cell(2,small?{lab:l2,val:g(k2),vs:28}:{lab:l2,val:g(k2),ls:20,vs:36,col:"#"+C,lc:"#"+C})));
+  r.push(row(453,`<td colspan="9" class="ck">${cases}</td>`));
+  r.push(row(porteursOn?2268:2664,`<td colspan="9" style="font-size:14pt;white-space:pre-wrap" contenteditable="true">${g("note")}</td>`));
+  if(porteursOn) r.push(...porteurs(1,5,3,CL,C,1));
+  return `<div class="page">`+tbl(GI02,r)+`</div>`;
+}
+const sp="&nbsp;&nbsp;&nbsp;&nbsp;";
+const urne=()=>demi("INHUMATION D'URNE","5B3F7A","E7E0EF",{big:[["CIMETIÈRE DE","cim","À","h"],["EMPLACEMENT","empl","TÉL POUVOIR","tel",1]]},
+  [chk(opt("urne"),"Urne récupérée"),chk(opt("mairie"),"Autorisation mairie"),chk(opt("marbrier"),"Marbrier prévenu"),chk(opt("famille"),"Famille présente"),chk(opt("plaque"),"Plaque")].join(sp));
+const amb=()=>demi("AVANT MISE EN BIÈRE","3F4A55","E3E6EA",{nLab:"DÉFUNT",big:[["LEVÉE DU CORPS À","lev","HEURE","h"],["VERS","tr","CONTACT SUR PLACE","tel",1]]},
+  [chk(opt("bijoux"),"Bijoux notés"),chk(opt("soins"),"Soins prévus"),ouiNon(D.pouvoir,"Pouvoir signé",24)].join(sp));
+const sarre=()=>demi("ACCOMPAGNEMENT SARREBRUCK","A4501A","F7E3D5",{rdvLab:"RDV FAMILLE",big:[["ACCOMPAGNANT","acc","CRÉMATION À","creh"],["FAMILLE","fam","TÉL POUVOIR","tel",1]]},
+  [chk(opt("guidee"),"Famille guidée"),chk(opt("salle"),"Salle de recueillement"),ouiNon(D.discours,"Discours",24),chk(opt("retour"),"Urne : date de retour notée")].join(sp),false);
+// ---------- 6 : tableau papier de la semaine (A4 paysage)
+function semaine(){
+  const tx=v=>typeof v==="object"&&v!==null?(v.Value??v.v??""):v;          // l'appli envoie [{Value:…}]
+  const J=(D.jours||[]).map(j=>({t:j.t,it:(j.it||[]).map(tx)}));
+  (D.listes||[]).forEach(l=>{l.c=typeof l.c==="string"?l.c.split("|"):(l.c||["",""]);l.r=(l.r||[]).map(r=>Array.isArray(r)?r:[r.a??"",r.b??""]);});   // [{t:"LUNDI 14", it:["10 h Crémation Sarrebruck · DION Lucien · Michel", …]}]
+  const L=D.listes||[];  // [{t:"FAMILLES À RAPPELER", c:["Famille","Pour"], r:[["ADAM","monument"],…]}]
+  let h=`<div class="page l"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5pt solid #000;padding-bottom:4pt">
+    <div style="font-size:17pt;font-weight:700">PF BURKHARD · ${g("titre")}</div><div style="font-size:9pt">Imprimé le ${g("imp")} · cocher ${box} quand c'est fait</div></div>`;
+  h+=`<table class="wk" style="width:100%;margin-top:10pt"><tr style="height:18pt">${J.map(j=>`<td class="h">${esc(j.t)}</td>`).join("")}</tr>
+      <tr style="height:175pt">${J.map(j=>`<td contenteditable="false">${(j.it||[]).map(i=>`<div class="it">${cb(false)} <span contenteditable="true">${esc(i)}</span></div>`).join("")}</td>`).join("")}</tr></table>`;
+  h+=`<div style="display:flex;gap:10pt">`+L.map(l=>{
+      const rows=[...(l.r||[])]; while(rows.length<10) rows.push(["",""]);
+      return `<div style="flex:1"><div class="sub">${esc(l.t)}</div><table class="wk" style="width:100%"><colgroup><col style="width:18pt"><col><col style="width:38%"></colgroup>
+        <tr style="height:16pt"><td class="h">✓</td><td class="h" style="text-align:left">${esc(l.c[0])}</td><td class="h" style="text-align:left">${esc(l.c[1])}</td></tr>`+
+        rows.slice(0,10).map(r=>`<tr style="height:22pt"><td style="text-align:center;vertical-align:middle">${cb(false)}</td><td contenteditable="true" style="font-size:12pt;vertical-align:middle;white-space:nowrap">${esc(r[0])}</td><td contenteditable="true" style="font-size:12pt;vertical-align:middle;white-space:nowrap">${esc(r[1])}</td></tr>`).join("")+`</table></div>`;
+    }).join("")+`</div></div>`;
+  return h;
+}
+// ---------- ajuste chaque valeur à sa case (rétrécit si le texte dépasse, jamais ne grossit)
+function fit(){
+  document.querySelectorAll(".val,.wk td div.it,td.ck").forEach(el=>{
+    let s=parseFloat(getComputedStyle(el).fontSize), n=0;
+    while(el.scrollWidth>el.clientWidth+1 && n<40){ s*=0.95; el.style.fontSize=s+"px"; n++; }
+  });
+}
+const M={i01,i02,urne,amb,sarre,semaine};
+const NOMS={i01:"1 · Mise en bière + cérémonie (I01)",i02:"2 · Crématorium (I02)",urne:"3 · Inhumation d'urne",amb:"4 · Avant mise en bière",sarre:"5 · Accompagnement Sarrebruck",semaine:"6 · Tableau de la semaine (lundi)"};
+function render(m){
+  D.m=m;
+  document.getElementById("out").innerHTML=M[m]();
+  fit();
+  document.getElementById("info").textContent=(m==="semaine"?"A4 paysage":"Recto A4")+" · cliquez dans une case pour la modifier, sur ☐ pour cocher";
+  sel.value=m;
+}
+const sel=document.createElement("select");
+sel.innerHTML=Object.entries(NOMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+sel.onchange=()=>render(sel.value);
+document.querySelector(".bar").appendChild(sel);
+document.addEventListener("click",e=>{const c=e.target.closest(".cb"); if(c) c.textContent=c.textContent==="☐"?"☒":"☐";});
+document.addEventListener("input",()=>fit());
+if(M[D.m]) render(D.m);
+else { sel.style.display="none";
+  document.getElementById("out").innerHTML=`<div class="chooser"><b style="font-size:20px">🖨️ Fiche de mission vierge</b><p style="color:#666">Choisissez un modèle : il s'ouvre vide, vous le remplissez à l'écran puis vous imprimez.<br>Depuis le Planning de l'appli, la fiche arrive déjà remplie (et reste modifiable).</p>`+
+    Object.entries(NOMS).map(([k,v])=>`<button onclick="sel.style.display='';render('${k}')">${v}</button>`).join("")+`</div>`; }
+</script>
+</body></html>

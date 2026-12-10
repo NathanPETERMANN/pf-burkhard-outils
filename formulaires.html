@@ -89,7 +89,7 @@ var PFBG=(function(){/* PFENVOI v2 */
  return {tok:tok,ask:ask,sendNow:sendNow,test:TQ,xlHas:xlHas,send:send,xlAdd:xlAdd,xlDate:xlDate,app:function(){return app},save:save,arch:arch,off:false,get ready(){return !!app&&!PFBG.off},acc:acc,login:login,wait:wait,draft:draft,show:show,close:close,b64:b64,html:html};
 })();
 </script>
-</head><body>
+<link rel="stylesheet" href="lib/apple.css"></head><body>
 <header><h1>📄 Bons crémas, chambres funéraires et marbrerie</h1>
 <span id="who" style="color:var(--mute)"></span>
 <button class="btn y" id="bLogin" hidden>🔑 Se connecter à contact@</button>
@@ -122,6 +122,8 @@ const PRE=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)).get("pre
 // liste
 (function(){let h="",g="";for(const f of FORMS){if(f.g!==g){g=f.g;h+=`<h3>${g}</h3>`}h+=`<button class="tile" data-f="${f.id}"><span class="e">${f.e}</span><span><b>${f.short}</b><small>${f.type}</small></span></button>`}$("list").innerHTML=h})();
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b)open(b.dataset.f)});
+// ?f=sta|sbr|pam… : ouvre directement le bon (fenêtre « Envoyer… » de l'appli)
+window.addEventListener("load",()=>{const f=new URLSearchParams(location.search).get("f");if(f&&FORMS.some(x=>x.id===f))open(f)});
 async function libs(){if(pdfjs)return;pdfjs=await import("./lib/pdfjs/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href;globalThis.pdfjsLib=pdfjs;viewerMod=await import("./lib/pdfjs/pdf_viewer.mjs");
  const bus=new viewerMod.EventBus();const link=new viewerMod.PDFLinkService({eventBus:bus});
  viewer=new viewerMod.PDFViewer({container:$("viewerContainer"),viewer:$("viewer"),eventBus:bus,linkService:link,annotationMode:pdfjs.AnnotationMode.ENABLE_FORMS,textLayerMode:0});link.setViewer(viewer);

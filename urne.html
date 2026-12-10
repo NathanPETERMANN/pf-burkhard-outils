@@ -268,13 +268,18 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <p class="note">Le formulaire s'ouvre déjà rempli : cliquez <b>Envoyer</b>. C'est tout ✅</p><div class="msg" id="mMsg" role="status"></div>
 <button type="button" class="lnk" id="mNew">🆕 Nouveau médaillon</button></div></fieldset></div>
 <div class="mini" id="pUrne" hidden>
-<p class="intro" style="padding-left:0">Dès que l'urne entre à l'agence : on remplit, puis <b>1 clic</b>. La ligne arrive dans le suivi Excel, à l'étape « Reçue, famille à appeler ».</p>
-<fieldset><legend><b>⚱️</b>Nouvelle urne à l'agence</legend><div class="g">
+<p class="intro" style="padding-left:0">Une urne entre dans notre <b>stock</b> : elle attend une action. On remplit, puis <b>1 clic</b> : l'étape et « où est l'urne » se calculent toutes seules.</p>
+<fieldset><legend><b>⚱️</b>Entrer une urne dans le suivi</legend><div class="g">
 <div><label for="uPrenom">Prénom du défunt</label><input id="uPrenom"></div>
 <div><label for="uNom">NOM du défunt</label><input id="uNom" style="text-transform:uppercase"></div>
-<div><label for="uDate">Urne reçue le</label><input type="date" id="uDate"></div>
+<div><label for="uDate">Crémation le</label><input type="date" id="uDate"></div>
+<div class="full"><label>Urne</label><input type="hidden" id="uUrne"><div class="picks" data-grp="uUrne"><button type="button" class="pk" data-v="Vendue">🏺 Vendue par nous</button><button type="button" class="pk" data-v="Par défaut">⚪ Par défaut (crématorium)</button></div></div>
+<div class="full"><label>Crématorium</label><input type="hidden" id="uCrem"><div class="picks" data-grp="uCrem"><button type="button" class="pk" data-v="Sarrebruck">🇩🇪 Sarrebruck</button><button type="button" class="pk" data-v="Saint-Avold">Saint-Avold</button><button type="button" class="pk" data-v="Autre">Autre</button></div></div>
+<div class="full"><label>Prévu en plus</label><input type="hidden" id="uPlus"><div class="picks" data-grp="uPlus"><button type="button" class="pk" data-v="Rien">Rien</button><button type="button" class="pk" data-v="Gravure">✏️ Gravure</button><button type="button" class="pk" data-v="Médaillon">🏅 Médaillon</button></div></div>
 <div class="full"><label>Destination <small>(si on la connaît déjà)</small></label><input type="hidden" id="uDest"><div class="picks" id="uDestPicks"><button type="button" class="pk" data-ud="Dispersion">🌬️ Dispersion</button><button type="button" class="pk" data-ud="Inhumation dans une sépulture">🪦 Inhumation dans une sépulture</button><button type="button" class="pk" data-ud="Inhumation en columbarium">🏛️ Inhumation en columbarium</button><button type="button" class="pk" data-ud="Scellement sur monument">🔩 Scellement sur monument</button><button type="button" class="pk" data-ud="Remise à la famille">🏠 Remise à la famille</button></div></div>
+<div class="full"><label>Déjà payée par la famille ?</label><input type="hidden" id="uPaye"><div class="picks" data-grp="uPaye"><button type="button" class="pk" data-v="Oui">✅ Oui</button><button type="button" class="pk" data-v="Non">Non</button></div></div>
 <div class="full"><label for="uObs">Observation <small>(facultatif)</small></label><input id="uObs" placeholder="ex. famille prévenue, pouvoir à signer…"></div>
+<div class="full"><label>Les étapes de cette urne</label><ol id="uSteps" style="list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px"></ol><p class="note" id="uRule"></p></div>
 </div><div class="mact"><button type="button" class="main" id="uGo" disabled>📊 Ajouter au suivi Excel</button>
 <p class="note">Le formulaire s'ouvre déjà rempli : cliquez <b>Envoyer</b>. C'est tout ✅ (délai légal : 1 an, l'Excel calcule l'échéance)</p><div class="msg" id="uMsg" role="status"></div>
 <button type="button" class="lnk" id="uNew">🆕 Nouvelle urne</button></div></fieldset></div>
@@ -502,7 +507,14 @@ function show(t){document.body.className="t-"+t;document.querySelectorAll("#tabs
   $("pGrav").hidden=t!=="grav";$("pMed").hidden=t!=="med";$("pUrne").hidden=t!=="urne";try{localStorage.setItem("burkhard-marbrerie-onglet",t)}catch(e){}scrollTo({top:0})}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)});
 function rM(){document.querySelectorAll("[data-mp]").forEach(b=>b.classList.toggle("on",b.dataset.mp===$("mPar").value));$("mGo").disabled=!(v("mPar")&&v("mPrenom")&&v("mNom"))}
-function rU(){document.querySelectorAll("[data-ud]").forEach(b=>b.classList.toggle("on",b.dataset.ud===$("uDest").value));$("uGo").disabled=!(v("uPrenom")&&v("uNom")&&v("uDate"))}
+function uEtat(){const d=v("uDest"),p=v("uPaye")==="Oui";return !d?{n:1,e:"●○○○  Reçue, famille à appeler",o:"Au crématorium"}:!p?{n:2,e:"●●○○  Famille appelée, en attente",o:"Au crématorium"}:{n:3,e:"●●●○  Destination à organiser",o:"Au crématorium, à récupérer (payée)"}}
+function rU(){document.querySelectorAll("[data-ud]").forEach(b=>b.classList.toggle("on",b.dataset.ud===$("uDest").value));
+ document.querySelectorAll("#pUrne [data-grp]").forEach(g=>g.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===$(g.dataset.grp).value)));
+ const E=uEtat(),dj=v("uDate"),S=[["Crémation faite",dj?"le "+dj.split("-").reverse().join("/"):"date à noter"],["Disponible au crématorium","le lendemain"],["Récupérée ou laissée au crématorium","récupérée si destination choisie ET payée"],["Famille appelée","réponse notée"],["Destination faite","part aux archives"]],cur=E.n===1?2:E.n===2?4:3;
+ $("uSteps").innerHTML=S.map((x,i)=>'<li style="display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:'+(i+1===cur?'#e8f0fe':'#f5f5f7')+'"><b style="width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:'+(i+1<cur?'#34c759':i+1===cur?'#0071e3':'#d2d2d7')+';color:#fff">'+(i+1<cur?'✓':i+1)+'</b><span><b>'+x[0]+'</b> · '+x[1]+(i+1===cur?' <b style="color:#0071e3">← maintenant</b>':'')+'</span></li>').join("");
+ const c=v("uCrem"),r=[];if(c==="Saint-Avold"&&v("uUrne")==="Vendue")r.push("Saint-Avold : apporter l'urne vendue au crématorium avant la crémation.");if(c==="Sarrebruck"&&v("uUrne")==="Vendue")r.push("Sarrebruck : l'urne par défaut sera transvasée dans l'urne vendue.");r.push("Où est l'urne : "+E.o+".");$("uRule").textContent=r.join(" ");
+ $("uGo").disabled=!(v("uPrenom")&&v("uNom")&&v("uDate"))}
+document.querySelectorAll("#pUrne [data-grp]").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){const h=$(g.dataset.grp);h.value=h.value===b.dataset.v?"":b.dataset.v;rU()}}));
 $("mParPicks").addEventListener("click",e=>{const b=e.target.closest("[data-mp]");if(b){$("mPar").value=b.dataset.mp;rM()}});
 $("uDestPicks").addEventListener("click",e=>{const b=e.target.closest("[data-ud]");if(b){$("uDest").value=$("uDest").value===b.dataset.ud?"":b.dataset.ud;rU()}});
 ["mPrenom","mNom","mCim","mObs"].forEach(i=>$(i).addEventListener("input",rM));
@@ -510,9 +522,9 @@ $("uDestPicks").addEventListener("click",e=>{const b=e.target.closest("[data-ud]
 const open=(url,msg)=>{const w=window.open(url,"_blank");if(!w){$(msg).textContent="Le formulaire n'a pas pu s'ouvrir : recliquez.";$(msg).classList.add("err");return}
   $(msg).classList.remove("err");$(msg).textContent="👉 Cliquez « Envoyer » dans le formulaire. La ligne arrive dans le suivi Excel, rangée à sa place."};
 $("mGo").addEventListener("click",()=>open(FORM_MED+q("r18ccded73a6c4255bd9d0e499c71d3b6",nm("mPrenom","mNom"))+q("rb1245e8d11fd43efa7df3dd1306d9359",c(v("mPar")))+q("r427d2708e8c54749a968c1632cbecd51",v("mCim"))+q("rc5b9eb00210242c5b94d22e009e321d3",v("mObs")),"mMsg"));
-$("uGo").addEventListener("click",()=>open(FORM_URNE+q("r18ccded73a6c4255bd9d0e499c71d3b6",nm("uPrenom","uNom"))+q("r17b321aed6a14119a2b294909029172e",c(v("uDate")))+q("rc941fb1e6ee74b69b2801c4e08d1692c",c(v("uDest")))+q("rc5b9eb00210242c5b94d22e009e321d3",v("uObs")),"uMsg"));
+$("uGo").addEventListener("click",()=>open(FORM_URNE+q("r18ccded73a6c4255bd9d0e499c71d3b6",nm("uPrenom","uNom"))+q("r17b321aed6a14119a2b294909029172e",c(v("uDate")))+q("rc941fb1e6ee74b69b2801c4e08d1692c",c(v("uDest")))+q("rc5b9eb00210242c5b94d22e009e321d3",[v("uObs"),v("uUrne")&&"Urne "+v("uUrne"),v("uCrem")&&"Créma "+v("uCrem"),v("uPlus")&&v("uPlus")!=="Rien"&&"Prévu "+v("uPlus"),v("uPaye")&&"Payée "+v("uPaye")].filter(Boolean).join(" · ")),"uMsg"));
 $("mNew").addEventListener("click",()=>{["mPar","mPrenom","mNom","mCim","mObs"].forEach(i=>$(i).value="");$("mMsg").textContent="";rM()});
-$("uNew").addEventListener("click",()=>{["uDest","uPrenom","uNom","uObs"].forEach(i=>$(i).value="");$("uDate").value=today();$("uMsg").textContent="";rU()});
+$("uNew").addEventListener("click",()=>{["uDest","uPrenom","uNom","uObs","uUrne","uCrem","uPlus","uPaye"].forEach(i=>$(i).value="");$("uDate").value=today();$("uMsg").textContent="";rU()});
 $("uDate").value=today();rM();rU();
 let t="grav";try{t=localStorage.getItem("burkhard-marbrerie-onglet")||"grav"}catch(e){}show(["grav","med","urne"].includes(t)?t:"grav");
 
@@ -527,7 +539,7 @@ function pfbXl(btn,tb,obj,msg,neuf){let busy=false,fait=false;const dit=(t,err)=
    await PFBG.xlAdd(tb,o);fait=true;busy=false;dit("✅ C'est dans le suivi Excel. Rien d'autre à faire.")})()
   .catch(x=>{console.warn("xl",x);busy=false;dit("⚠️ Écriture directe impossible : recliquez, le formulaire s'ouvrira.",true);PFBG.off=true})},true)}
 if($("mGo"))pfbXl("mGo","DossiersMedaillons",()=>({"Défunt":nm("mPrenom","mNom"),"Chargé":v("mPar"),"Étape":"●●○○○○○○  Photo à envoyer à DT","Cimetière":v("mCim"),"Observation":v("mObs")}),"mMsg","mNew");
-if($("uGo"))pfbXl("uGo","DossiersUrnes",()=>({"Défunt":nm("uPrenom","uNom"),"Étape":"●○○○  Reçue, famille à appeler","Urne reçue le":PFBG.xlDate(v("uDate")),"Destination":v("uDest"),"Observation":v("uObs")}),"uMsg","uNew");
+if($("uGo"))pfbXl("uGo","DossiersUrnes",()=>({"Défunt":nm("uPrenom","uNom"),"Étape":uEtat().e,"Urne reçue le":PFBG.xlDate(v("uDate")),"Destination":v("uDest"),"Observation":v("uObs"),"Où est l'urne":uEtat().o,"Urne":v("uUrne"),"Crématorium":v("uCrem"),"Prévu en plus":v("uPlus"),"Payée":v("uPaye")}),"uMsg","uNew");
 
 try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value){$("mPar").value=P;rM()}}
  document.addEventListener("click",()=>setTimeout(()=>{const p=$("mPar")&&$("mPar").value;if(p)localStorage.setItem("pfb_par",p)},0))}catch(_){}

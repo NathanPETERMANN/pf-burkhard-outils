@@ -579,22 +579,21 @@ function ready(){ const {C}=state(); const E=blocking(C); const why=[]; if(E.len
 function famMail(o){ const n=d.famNom.trim()?`${d.famCiv} ${d.famNom.trim().toUpperCase()}`:d.famCiv; return `Bonjour ${n},\n\nVoici le texte de la nécrologie qui paraîtra dans le Républicain Lorrain${o.photo?", avec la photo jointe":""}.\n\nPouvez-vous bien vérifier les noms, prénoms, dates et lieux, puis nous répondre « OK » ou nous indiquer les corrections ?\n\n────────────\n${o.texte}\n────────────\n\nMerci beaucoup !`; }
 function rlMail(o){ return `Bonjour,\n\n${d.rectif==="1"?"Suite à une erreur, pouvez-vous remplacer la nécrologie envoyée précédemment par celle-ci":"Voici une nécrologie à faire paraître"} sous ${up(d.parCommune)}, le ${fdLong(d.parDate)}${o.photo?", avec la photo en pièce jointe":""}.\n\n${o.texte}\n\nMerci beaucoup !`; }
 function envoiHTML(){
-  const {o,C}=state(), r=ready(), E=C.filter(c=>c.t==="err"), W=C.filter(c=>c.t==="warn"), sc=score(C,d);
-  return `${E.length||W.length?`<div class="issue warn">👉 ${E.length+W.length} point${E.length+W.length>1?"s":""} à vérifier : voir l'encart à droite</div>`:`<div class="issue" style="background:var(--okbg);color:var(--ok)">🟢 Aucune erreur détectée</div>`}
-  ${MODE==="both"?`<div class="blk" style="border:2px solid var(--gold)"><h3>⚡ Tout préparer en 1 clic</h3><button class="olbig${r.ok?"":" locked"}" type="button" id="aAll">${r.ok?"⚡ Préparer les 2 mails : Républicain Lorrain + avis de décès":"🔒 Encore : "+r.why.join(" · ")}</button><p class="olnote">${d._sent&&d._sentAvis?"✅ Déjà préparés · ":""}2 fichiers mail se téléchargent : cliquez sur chacun, Outlook les ouvre avec le Word et la photo déjà joints. Relisez, puis Envoyer.</p></div>`:""}
-  <details class="blk${d.okFam?" done":""}" ${d.famMail&&!d.okFam?"open":""}><summary style="cursor:pointer;font-weight:800">👨‍👩‍👧 Relecture par la famille (facultatif)${d.okFam?" ✅":""}</summary>
+  const {o,C}=state(), r=ready(), E=C.filter(c=>c.t==="err"), W=C.filter(c=>c.t==="warn"), sc=score(C,d), n=E.length+W.length;
+  const first=(E[0]||W[0]||{}).m||"";
+  const aRL=`<a class="${MODE==="both"?"btn":"olbig"}${r.ok?"":" locked"}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${r.ok?(MODE==="both"?"📰 Nécro seule → Républicain Lorrain":"📨 Envoyer la nécro au Républicain Lorrain"):"🔒 Encore : "+r.why.join(" · ")}</a>`;
+  return `${n?`<div class="issue warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">⚠️ <b>${n} point${n>1?"s":""} à vérifier</b><br><span style="font-weight:400">${esc(first)}</span></span><button class="btn" type="button" id="fixFirst">Corriger</button></div>`:`<div class="issue" style="background:var(--okbg);color:var(--ok)">🟢 Aucune erreur détectée</div>`}
+  ${r.ok&&sc===100?`<p style="text-align:center;font-weight:800;margin:6px 0">🥇 Nécro Zéro faute, bravo !</p>`:""}
+  <div class="blk" style="border:0;padding:0;background:none">
+   ${MODE==="both"?`<button class="olbig${r.ok?"":" locked"}" type="button" id="aAll">${r.ok?"📨 Envoyer la nécro et l'avis de décès":"🔒 Encore : "+r.why.join(" · ")}</button>`:aRL}
+   <p class="olnote">${(MODE==="both"?d._sent&&d._sentAvis:d._sent)?"✅ Déjà préparé · ":""}${MODE==="both"?"Les 2 mails s'ouvrent dans Outlook, Word et photo déjà joints.":"Le mail s'ouvre dans Outlook, Word"+(d.photo==="1"?" et photo":"")+" déjà joints."} Relisez, puis Envoyer.</p></div>
+  <details class="blk"><summary style="cursor:pointer;font-weight:800">Plus d'options <span style="font-weight:400;color:#6b7280">· relecture par la famille, Word seul, copier le texte</span></summary>
+   <div style="margin-top:10px"><b>👨‍👩‍👧 Relecture par la famille${d.okFam?" ✅":""}</b>
    <div class="row" style="grid-template-columns:110px 1fr 1.3fr;margin-top:8px"><div><label>Civilité</label><select data-k="famCiv"><option${d.famCiv==="Madame"?" selected":""}>Madame</option><option${d.famCiv==="Monsieur"?" selected":""}>Monsieur</option></select></div><div>${inp("famNom","Nom","MOHR")}</div><div>${inp("famMail","Mail","famille@exemple.fr","email")}</div></div>
-   <div class="actions"><a class="btn go${r.ok?"":" locked"}" id="aFam" target="_blank" rel="noopener" href="${compose(d.famMail.trim(),`Nécrologie de ${F()?"Madame":"Monsieur"} ${cap(d.prenom)} ${up(d.nom)} – à relire`,famMail(o))}">${r.ok?"👨‍👩‍👧 Relecture famille – Ouvrir dans Outlook (Word joint)":"🔒 Corriger d'abord : "+r.why.join(" · ")}</a><button class="btn" type="button" id="cpFam">📋 Copier</button>${d.photo==="1"?'<button class="btn" type="button" id="cpPhoto">📷 Copier la photo</button>':""}</div>
-   <label class="cb"><input type="checkbox" data-k="okFam" ${d.okFam?"checked":""}> 👨‍👩‍👧 La famille a répondu « OK » (corrections faites)</label></details>
-  <div class="blk"><h3>📰 Nécro → Républicain Lorrain</h3>
-   ${r.ok&&sc===100?`<div class="medal">🥇</div><p style="text-align:center;font-weight:800;margin:0 0 10px">Nécro Zéro faute, bravo !</p>`:""}
-   <a class="olbig${r.ok?"":" locked"}" id="aRL" target="_blank" rel="noopener" href="${compose(RL_MAIL,o.objet,rlMail(o))}">${r.ok?"📨 Ouvrir dans Outlook – Républicain Lorrain (Word"+(d.photo==="1"?" + photo":"")+" joint)":"🔒 Encore : "+r.why.join(" · ")}</a>
-   <p class="olnote">${d._sent?"✅ Mail RL déjà ouvert · ":""}Un fichier mail se télécharge : cliquez dessus, Outlook s'ouvre avec le Word et la photo déjà joints. Relisez, puis Envoyer.</p></div>
-  ${MODE==="both"?`<div class="blk"><h3>🪧 Avis de décès → agence (+ copie OneDrive pour le marketing)</h3>
-   <button class="olbig" type="button" id="avMail2">📨 Ouvrir dans Outlook – avis (Word joint)</button>
-   <p class="olnote">${d._sentAvis?"✅ Mail avis déjà ouvert · ":""}Même principe : cliquez sur le fichier mail téléchargé, le Word de l'avis est déjà joint.</p></div>`:""}
-  <details class="blk"><summary style="cursor:pointer;font-weight:700">⚙️ Autres options (Word seul, copier, voir le mail)</summary>
-   <div class="actions" style="margin-top:8px"><button class="btn" type="button" id="wNecro">📝 Nécro dans Word</button><button class="btn" type="button" id="cpObj">📋 Copier l'objet</button><button class="btn" type="button" id="cpRL">📋 Copier le texte</button></div>
+   <div class="actions"><a class="btn go${r.ok?"":" locked"}" id="aFam" target="_blank" rel="noopener" href="${compose(d.famMail.trim(),`Nécrologie de ${F()?"Madame":"Monsieur"} ${cap(d.prenom)} ${up(d.nom)} – à relire`,famMail(o))}">${r.ok?"👨‍👩‍👧 Envoyer à la famille pour relecture":"🔒 Corriger d'abord : "+r.why.join(" · ")}</a><button class="btn" type="button" id="cpFam">📋 Copier</button>${d.photo==="1"?'<button class="btn" type="button" id="cpPhoto">📷 Copier la photo</button>':""}</div>
+   <label class="cb"><input type="checkbox" data-k="okFam" ${d.okFam?"checked":""}> La famille a répondu « OK »</label></div>
+   ${MODE==="both"?`<div class="actions" style="margin-top:12px">${aRL}<button class="btn" type="button" id="avMail2">🪧 Avis seul → agence</button></div>`:""}
+   <div class="actions" style="margin-top:12px"><button class="btn" type="button" id="wNecro">📝 Nécro dans Word</button><button class="btn" type="button" id="cpObj">📋 Copier l'objet</button><button class="btn" type="button" id="cpRL">📋 Copier le texte</button></div>
    <pre class="mail">${esc("Objet : "+o.objet+"\n\n"+rlMail(o))}</pre></details>
   <button class="btn big" type="button" id="btnFin" style="margin-top:14px">🆕 Terminé : nouveau défunt</button>`;
 }
@@ -690,7 +689,7 @@ function bind(){
     $("avReset")&&($("avReset").onclick=()=>{ d.avisOv={}; save(); renderStep(); }); $("avMail").onclick=()=>mailAvis(); $("btnFin")&&($("btnFin").onclick=()=>$("modal").classList.add("on")); }
   if(STEPS[cur].id==="envoi"){ const {o}=state();
     $("cpFam").onclick=()=>copy(famMail(o),"✅ Mail famille copié"); $("aFam").addEventListener("click",ev=>{ if($("aFam").classList.contains("locked")){ ev.preventDefault(); const r=ready(); if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } } }); $("wNecro").onclick=wordNecro; $("btnFin").onclick=()=>$("modal").classList.add("on"); $("cpObj").onclick=()=>copy(o.objet,"✅ Objet copié"); $("cpRL").onclick=()=>copy(rlMail(o),"✅ Texte copié");
-    $("cpPhoto")&&($("cpPhoto").onclick=copyPhoto);
+    $("cpPhoto")&&($("cpPhoto").onclick=copyPhoto); $("fixFirst")&&($("fixFirst").onclick=()=>{ const c=state().C.find(x=>x.t==="err")||state().C.find(x=>x.t==="warn"); if(c&&c.f&&c.f[0]) goStep(stepOf(c.f[0])); });
     $("aRL").addEventListener("click",ev=>{ if(!$("aRL").classList.contains("locked")){ d._sent=Date.now(); save(); setTimeout(()=>toast("✅ Brouillon RL ouvert. Après l'envoi : 🆕 nouveau défunt"),300); return; } if($("aRL").classList.contains("locked")){ ev.preventDefault(); const r=ready(); if(r.E.length){ toast("🔒 "+r.E[0].m); goStep(stepOf(r.E[0].f[0])); } else toast("🔒 Il manque "+r.why.join(", ")); } });
   }
 }
@@ -778,6 +777,7 @@ async function reopen(id){ const r=rows.find(x=>x.id===id); if(!r||!r.d) return;
   d={...blank(),...r.d,_rid:id}; seen=new Set(); if(photoURL) URL.revokeObjectURL(photoURL); photoURL=""; photoBlob=null; wipeDraft(); save();
   m.classList.remove("on"); cur=0; goStep(0);
   toast(`🔁 ${String(r.nom||"").toUpperCase()} ${r.prenom||""} rouvert${d.photo==="1"?" · photo à redéposer":""}`); }
+window.regReady=()=>ready; window.regReopen=reopen; window.regFind=(want,K)=>rows.find(r=>K(r.nom,r.prenom)===want);
 // bouton Nouvelle nécro : on enregistre avant de vider
 const yes=$("mYes"), old=yes.onclick; yes.onclick=async ev=>{ await archiveCurrent(); old.call(yes,ev); };
 // connexion au registre partagé
@@ -977,9 +977,22 @@ new MutationObserver(relabel).observe(document.body,{childList:true,subtree:true
 })();
 })();
 </script>
-<script>/* Appli Suivi BURKHARD : ?defunt=Prénom NOM préremplit le défunt */
-(function(){var q=new URLSearchParams(location.search).get("defunt");if(!q)return;var sp=function(s){var w=String(s||"").trim().split(/\s+/),N=[],P=[];w.forEach(function(x){(x.length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)?N:P).push(x)});if(!N.length&&w.length>1){N=[w.pop()];P=w}return{p:P.join(" ").replace(/,$/,""),n:N.join(" ")}},o=sp(q);
-setTimeout(function(){try{if(typeof d==="object"&&d&&!d.nom){d.prenom=o.p;d.nom=o.n;if(typeof save==="function")save();if(typeof renderStep==="function")renderStep()}}catch(e){console.warn("defunt",e)}},700)})();
+<script>/* Appli Suivi BURKHARD : ?defunt=Prénom NOM[&deces=AAAA-MM-JJ&obs=AAAA-MM-JJ&heure=HH:MM&cim=…&commune=…]
+   → ouvre la nécro de CE défunt : reprise si elle existe (en cours ou registre), sinon nouvelle nécro préremplie. */
+(function(){var Q=new URLSearchParams(location.search),q=Q.get("defunt");if(!q)return;
+var sp=function(s){var w=String(s||"").trim().split(/\s+/),N=[],P=[];w.forEach(function(x){(x.length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)?N:P).push(x)});if(!N.length&&w.length>1){N=[w.pop()];P=w}return{p:P.join(" "),n:N.join(" ")}};
+var o=sp(q),K=function(n,p){return norm(n)+"|"+norm(p).slice(0,4)},want=K(o.n,o.p);
+var fill=function(){var m={dod:Q.get("deces"),cerDate:Q.get("obs"),cerHeure:Q.get("heure"),cimetiere:Q.get("cim"),cerCommune:Q.get("commune")};for(var k in m){if(m[k]&&!d[k])d[k]=m[k]}};
+var go=async function(){try{
+  if(d&&(d.nom||d.prenom)&&K(d.nom,d.prenom)===want){fill();save();renderStep();toast("📝 Nécro de "+o.p+" "+o.n+" reprise");return}
+  var r=window.regFind?window.regFind(want,K):null;
+  if(r&&window.regReopen){await window.regReopen(r.id);fill();save();renderStep();return}
+  if(d&&(d.nom||d.prenom)&&window.archiveCurrent)await window.archiveCurrent();
+  d=blank();seen=new Set();if(photoURL)URL.revokeObjectURL(photoURL);photoURL="";photoBlob=null;showSur=false;showLieu=false;wipeDraft();
+  d.prenom=o.p;d.nom=o.n;fill();save();cur=0;goStep(0);toast("🆕 Nouvelle nécro : "+o.p+" "+o.n,3500);
+}catch(e){console.warn("defunt",e)}};
+var n=0,iv=setInterval(function(){n++;if((window.regReady&&window.regReady())||n>30){clearInterval(iv);go()}},100);
+})();
 </script>
 </body>
 </html>

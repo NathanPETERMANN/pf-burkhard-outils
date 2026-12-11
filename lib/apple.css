@@ -36,7 +36,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(0,113,227,.25)!im
 /* Restes beiges / marine */
 .prog .pbar{background:#e5e5ea!important}.prog .pbar i{background:#0071e3!important}
 .prog .ch button.cur{background:#0071e3!important;border-color:#0071e3!important;color:#fff!important}
-.prog .ch button.done{color:#1d8a3a!important;background:#eafaef!important;border-color:#c7f0d2!important}
+.prog .ch button.done{display:inline-flex!important;align-items:center;color:#1d8a3a!important;background:#eafaef!important;border-color:#c7f0d2!important}
 .nx{background:#0071e3!important;border-color:#0071e3!important;color:#fff!important}
 .pill{background:#eafaef!important;color:#1d8a3a!important}.pill.todo{background:#fff4e5!important;color:#b25000!important}
 .modes{background:#e5e5ea!important}.modes button{color:#1d1d1f!important}.modes button.on{background:#fff!important;color:#1d1d1f!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}

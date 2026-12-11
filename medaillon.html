@@ -433,7 +433,7 @@ const fill=o=>{txtManual=false;suiviOk=!!o.suivi;["lieu","coul"].forEach(k=>$(k)
 const RK="burkhard-gravure-registre";
 const loc=()=>{try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}};
 const setLoc=a=>{try{localStorage.setItem(RK,JSON.stringify(a.slice(0,300)));return true}catch(e){try{localStorage.setItem(RK,JSON.stringify(a.slice(0,300).map(r=>({...r,photo:undefined}))));return true}catch(_){return false}}};
-async function saveReg(){const o=collect();
+async function saveReg(){try{window.pfbBrouillonFini&&window.pfbBrouillonFini()}catch(e){}const o=collect();
   const id=curId||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const a=loc().filter(r=>r.id!==id);a.unshift({...o,id});const ok=setLoc(a);if(ok){curId=id;rows=loc();renderReg()}return ok}
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderReg(){const q=v("q").toLowerCase();setTimeout(render,0);
@@ -486,6 +486,7 @@ $("dYes").addEventListener("click",()=>{if(delId){const id=delId;delId=null;$("d
   curId=null;txtManual=false;suiviOk=false;$("f").reset();["lieu","coul"].forEach(k=>$(k).value="");$("dfmt").value="full";$("par").value="";$("sexe").value="";photo=null;$("pvPh").textContent="Pas de photo";$("ligne").style.display="none";["st1","st2"].forEach(i=>$(i).classList.remove("ok","go"));$("st3").classList.remove("on");$("date").value=today();$("dlg").classList.remove("on");say("");render();renderReg()});
 rows=loc();
 $("date").value=today();$("dfmt").value="full";render();renderReg();
+window.pfbCollect=collect;window.pfbFill=fill;
 }
 </script>
 <script>
@@ -566,5 +567,21 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
 (function(){var q=new URLSearchParams(location.search).get("defunt");if(!q)return;var sp=function(s){var w=String(s||"").trim().split(/\s+/),N=[],P=[];w.forEach(function(x){(x.length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x)?N:P).push(x)});if(!N.length&&w.length>1){N=[w.pop()];P=w}return{p:P.join(" ").replace(/,$/,""),n:N.join(" ")}},o=sp(q);
 function put(id,v){var e=document.getElementById(id);if(e&&!e.value&&v){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}}
 setTimeout(function(){[["prenom","nom"],["mPrenom","mNom"],["uPrenom","uNom"]].forEach(function(a){put(a[0],o.p);put(a[1],o.n)})},700)})();
+</script>
+<script>/* PFB brouillon auto v1 : la saisie est gardée sur cet appareil 7 jours */
+(function(){try{var P=location.pathname.split("/").pop().replace(/\.html$/,"")||"page",DK="burkhard-brouillon-"+P;
+function kk(s){return String(s||"").toLowerCase().trim().split(/\s+/).filter(Boolean).sort().join(" ")}
+var q=kk(new URLSearchParams(location.search).get("defunt")),b=null,sent=false,tm;
+try{b=JSON.parse(localStorage.getItem(DK)||"null")}catch(e){}
+function bandeau(){var d=document.createElement("div");d.id="pfbBr";d.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:10px 14px;background:#e8f2ff;color:#0b3d91;border-radius:12px;font:600 15px -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between";
+d.innerHTML='<span>📝 Brouillon repris (saisie non envoyée)</span><button type="button" style="min-height:36px;padding:4px 12px;border:0;border-radius:10px;background:#fff;color:#0b3d91;font-weight:700;cursor:pointer">Repartir de zéro</button>';
+d.querySelector("button").onclick=function(){try{localStorage.removeItem(DK)}catch(e){}location.reload()};document.body.appendChild(d)}
+if(b&&b.o&&Date.now()-b.t<7*864e5&&(!q||kk(b.o.defunt)===q||kk(b.q)===q)){setTimeout(function(){try{window.pfbFill(b.o);bandeau()}catch(e){console.warn("brouillon",e)}},900)}
+function sv(){if(sent)return;clearTimeout(tm);tm=setTimeout(function(){try{var o=window.pfbCollect();var s=JSON.stringify({t:Date.now(),q:q,o:o});
+if(s.length>1500000){for(var k in o){if(typeof o[k]==="string"&&o[k].length>20000)delete o[k];else if(o[k]&&typeof o[k]==="object"&&JSON.stringify(o[k]).length>20000)delete o[k]}s=JSON.stringify({t:Date.now(),q:q,o:o})}
+localStorage.setItem(DK,s)}catch(e){}},400)}
+var f=document.getElementById("f");f.addEventListener("input",function(){sent=false;sv()});f.addEventListener("change",sv);
+window.pfbBrouillonFini=function(){sent=true;clearTimeout(tm);try{localStorage.removeItem(DK)}catch(e){}var d=document.getElementById("pfbBr");if(d)d.remove()};
+}catch(e){console.warn("brouillon",e)}})();
 </script>
 </body></html>

@@ -330,13 +330,13 @@ function avis(d){
   const ag=d.dob&&d.dod?age(d.dob,d.dod):(d.ageMan?Number(d.ageMan):null);
   const ou=d.lieuOn&&["dom","etab","commune"].includes(d.lieuType)&&clean(d.lieuCommune)?` à ${cap(d.lieuCommune)}`:"";
   A.deces=`Décédé${e} le ${d.dod?fdLong(d.dod):"[date du décès]"}${ou}${ag!==null&&!isNaN(ag)?`, à l'âge de ${ag} ans`:""}`;
-  const t=d.ceremType, lieuC=clean(d.cerLieu), comC=cap(d.cerCommune);
+  const t=d.ceremType, lieuC=clean(d.cerLieu), comC=up(d.cerCommune);
   const TIT={rel:"La cérémonie religieuse sera célébrée le :",civ:"La cérémonie civile aura lieu le :",hom:"Le dernier adieu aura lieu le :",ent:"L'inhumation aura lieu le :",pri:"Une prière sera dite le :"};
   A.cer=[];
   if(t==="intim") A.cer=["Les obsèques auront lieu","dans l'intimité familiale."];
   else if(t&&t!=="none"){
     A.cer.push(TIT[t]);
-    A.cer.push(`${d.cerDate?fdLong(d.cerDate):"[date]"} à ${d.cerHeure?fHeure(d.cerHeure):"[heure]"}`);
+    A.cer.push(`${d.cerDate?fdLong(d.cerDate).replace(/^\S+/,j=>j.toUpperCase()):"[date]"} à ${d.cerHeure?fHeure(d.cerHeure):"[heure]"}`);
     if(lieuC){ const prep=placeOf(lieuC), lc=prep==="à"&&/^à /i.test(lieuC)?lieuC.slice(2):lieuC; let l=`${prep}${prep.endsWith("'")?"":" "}${lc}${comC?" "+(voy(comC)?"d'":"de ")+comC:""}`; A.cer.push(l.charAt(0).toUpperCase()+l.slice(1)); }
     else A.cer.push("[lieu]");
     const fem=["rel","civ","pri"].includes(t);

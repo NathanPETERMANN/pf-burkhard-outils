@@ -447,7 +447,7 @@ try{const P=localStorage.getItem("pfb_par");if(P&&$("par")&&!$("par").value){$("
  async function rd(){const T=await tok(),H={Authorization:"Bearer "+T};const m=await fetch(UI+"?$select=id,eTag",{headers:H});
   if(m.status===404)return {l:[],e:null};if(!m.ok)throw new Error("lecture "+m.status);const e=(await m.json()).eTag;
   const r=await fetch(U,{headers:H,cache:"no-store"});if(!r.ok)throw new Error("lecture "+r.status);const l=await r.json();if(!Array.isArray(l))throw new Error("fichier illisible");return {l:l,e:e}}
- async function load(){try{list=(await rd()).l}catch(e){console.warn("dossiers",e);el("dosN").textContent="⚠️ Liste des dossiers indisponible pour l'instant (rien n'est perdu)";return}
+ async function load(){try{list=(await rd()).l}catch(e){console.warn("dossiers",e);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#0071e3;color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer">🔑 Reconnecter contact@ pour retrouver les défunts</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()});return}
   el("dosL").innerHTML=list.map(d=>'<option value="'+lab(d).replace(/"/g,"&quot;")+'">').join("");el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":"")}
  function fill(d){for(const k in MAP){const x=el(MAP[k]);if(x&&d[k]){x.value=d[k];x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}))}}
   el("dosN").textContent="✅ "+(d.prenom||"")+" "+(d.nom||"").toUpperCase()+" : rempli"}

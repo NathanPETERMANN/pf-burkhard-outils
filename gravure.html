@@ -192,7 +192,7 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <header><h1>✏️ Gravure · PF BURKHARD</h1><span class="sp"></span><button class="hbtn pr" type="button" onclick="pfbBlank('Bon de gravure – vierge.docx')">🖨️ Bon vierge</button><span class="pill todo grav" id="pill">🎯 0 / 10</span><button class="hbtn grav" type="button" id="hReg">🗂 Registre</button><label class="hbtn grav" style="display:inline-flex;align-items:center;cursor:pointer">📂 Rouvrir un bon Word<input type="file" id="openDoc" accept=".docx" hidden></label><button class="hbtn grav" type="button" id="hNew">🆕 Nouveau bon</button></header>
 <nav class="tabs" id="tabs"><button type="button" class="tab on" data-tab="grav">🪦 Gravure</button><button type="button" class="tab" data-tab="med">🖼️ Médaillon</button><button type="button" class="tab" data-tab="urne">⚱️ Urne</button></nav>
 <div id="pGrav">
-<p class="intro">Étape par étape, puis 2 clics : ① le suivi Excel, ② le brouillon pour JS Gravure avec le bon déjà joint.</p>
+<p class="intro">2 étapes, puis 1 bouton : le mail part chez JS Gravure avec le bon, et le suivi se remplit tout seul.</p>
 <div class="wrap">
 <form id="f" autocomplete="off">
 <fieldset><legend><b>👤</b>Le dossier</legend><div class="g g3">
@@ -218,6 +218,7 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <fieldset><legend><b>✍️</b>La gravure</legend><div class="g">
 <div class="full"><label>Où se fait la gravure ?</label><input type="hidden" id="lieu"><div class="picks"><button type="button" class="pk" data-pk="lieu" data-pv="tombe">🪦 Sur la tombe, au cimetière</button><button type="button" class="pk" data-pk="lieu" data-pv="atelier">🛠️ Sur plaque, à l'atelier</button><button type="button" class="pk" data-pk="lieu" data-pv="colum">🏺 Plaquette columbarium 19 × 12 (gravure or)</button></div></div>
 <div><label>Couleur des lettres</label><input type="hidden" id="coul"><div class="picks"><button type="button" class="pk" data-pk="coul" data-pv="Or">🟡 Or</button><button type="button" class="pk" data-pk="coul" data-pv="Blanc">⚪ Blanc</button></div></div>
+<div><label for="police">Police d'écriture <small>(facultatif)</small></label><input id="police" placeholder="ex. comme les gravures existantes, bâton, anglaise…"></div>
 <div><label>Dates sur la plaque</label><input type="hidden" id="dfmt"><div class="picks"><button type="button" class="pk" data-pk="dfmt" data-pv="full">📅 Dates complètes</button><button type="button" class="pk" data-pk="dfmt" data-pv="year">🔢 Années seules</button></div></div>
 <div class="full" id="posBox"><label>À graver</label><div class="chips">
 <label class="chip"><input type="checkbox" name="pos" value="à gauche">à gauche</label>
@@ -225,7 +226,7 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <label class="chip"><input type="checkbox" name="pos" value="à droite">à droite</label></div></div>
 <div><label for="sous">Sous… <small>(facultatif)</small></label><input id="sous"></div>
 <div><label for="exist">Gravures déjà existantes</label><input id="exist"></div>
-<div class="full"><label class="chip" style="display:inline-flex;margin-bottom:6px"><input type="checkbox" id="famOk"> ✅ Devis et texte validés par la famille (signé ou par mail)</label></div>
+<input type="checkbox" id="famOk" hidden>
 <div class="full"><label for="texte">Texte à graver <small>(se remplit tout seul, modifiable)</small> <button type="button" class="pk" id="autoTxt" hidden style="min-height:32px;padding:2px 10px;margin-left:6px;font-size:13px">↺ Texte automatique</button></label><textarea id="texte" rows="5"></textarea></div>
 </div></fieldset>
 
@@ -242,9 +243,9 @@ input,select,textarea{font-size:17px!important;border-width:2px!important;border
 <ul class="check" id="ck"></ul>
 <div class="actions">
 <div class="step" id="st1"><div class="sh"><span class="num">1</span>Suivi Excel</div>
-<button id="bLigne" type="button">📊 Ajouter au suivi Excel</button>
-<p class="note">Le formulaire s'ouvre déjà rempli : cliquez <b>Envoyer</b>, puis revenez ici.</p></div>
-<div class="step" id="st2"><div class="sh"><span class="num">2</span>Mail à JS Gravure</div>
+<button id="bLigne" type="button">⚡ Envoyer à JS Gravure + noter dans le suivi</button>
+<p class="note">Un aperçu du mail s'ouvre : relisez, puis Envoyer. Le suivi Excel se remplit tout seul.</p></div>
+<div class="step" id="st2" style="display:none"><div class="sh"><span class="num">2</span>Mail à JS Gravure</div>
 <a class="btn" id="bMail" href="#" target="_blank" rel="noopener" style="background:var(--navy);border-color:var(--navy);color:#fff">📨 Mail JS Gravure (bon déjà joint)</a>
 <p class="note" id="lockNote">🔒 D'abord l'étape 1 : le suivi Excel.</p>
 <p class="note" id="mailNote" hidden>✉️ Le brouillon se crée dans Outlook (contact@) avec le bon déjà joint : relisez, puis <b>Envoyer</b>.</p></div>
@@ -322,7 +323,6 @@ function checks(){
     ["Rempli par",v("par")],
     ["Position à graver choisie",colum()||positions().length>0],
     ["Texte à graver",t.length>2],
-    ["Devis et texte validés",$("famOk").checked],
     ["Dates de naissance et de décès",!!v("dn")&&!!v("dd")&&v("dn")<v("dd")]
   ];
 }
@@ -395,7 +395,7 @@ function buildDocx(){
   const rows=[
     TR(760,TC(H,LV("Date :",frDate(v("date"))),3)+TC(H,LV("Rempli par :",v("par")),3)),
     TR(820,TC(H,LV("Défunt :",civil()),3)+TC(H,LV("Cimetière de :",cimetiere()),3)),
-    TR(760,TC(H,LV("Où :",colum()?plaq():v("lieu")==="atelier"?"Sur plaque, à l'atelier":v("lieu")==="tombe"?"Sur la tombe, au cimetière":""),3)+TC(H,LV("Couleur des lettres :",v("coul")),3)),
+    TR(760,TC(H,LV("Où :",colum()?plaq():v("lieu")==="atelier"?"Sur plaque, à l'atelier":v("lieu")==="tombe"?"Sur la tombe, au cimetière":""),3)+TC(H,LV("Couleur des lettres :",v("coul")+(v("police")?" · police : "+v("police"):"")),3)),
     TR(820,TC(H,LV("Sépulture, nom de la tombe :",v("sepulture")),3)+TC(H,LV("Situation, rangée, numéro :",v("situation")),3)),
     TR(1000,TC(H,P(R("À graver :",{b:1,s:9}))+P(R(colum()?"Toute la plaquette (centré)":pos,{s:11}),{before:40})+P(R("Sous : ",{b:1,s:9})+R(v("sous"),{s:11}),{before:60}),3)+TC(H,LV("Gravures déjà existantes :",v("exist")),3)),
     TR(4200,TC(W,P(R("TEXTE À GRAVER",{b:1,s:16}),{c:1})+P(R("En lettres majuscules, bien lisible, avec les accents",{s:9}),{c:1,after:200})+P(R(texte(),{b:1,s:15}),{c:1}),6)),
@@ -432,7 +432,7 @@ async function openDocx(file){try{const z=await unzip(await file.arrayBuffer());
   const img=Object.keys(z).find(k=>/^word\/media\/photo\.(jpe?g|png)$/i.test(k));
   if(img){const b=z[img];let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);const du="data:image/"+(/png$/i.test(img)?"png":"jpeg")+";base64,"+btoa(s);const im=new Image();im.onload=()=>{setPhoto(du,im.width,im.height);render()};im.src=du}
   renderReg();say("Bon de "+(o.defunt||"")+" rouvert depuis le Word.");scrollTo({top:0})}catch(e){say("Impossible de lire ce Word.",true)}}
-const FIELDS=["date","par","sexe","nee","obs","dn","dd","lieu","coul","dfmt","nom","prenom","devis","cim","cimAutre","sepulture","situation","sous","exist","texte","esq"];
+const FIELDS=["date","par","sexe","nee","obs","dn","dd","lieu","coul","police","dfmt","nom","prenom","devis","cim","cimAutre","sepulture","situation","sous","exist","texte","esq"];
 const collect=()=>{const o={};FIELDS.forEach(k=>o[k]=$(k).value);o.pos=positions();o.famOk=$("famOk").checked;o.suivi=suiviOk;o.defunt=defunt();o.cimetiere=cimetiere();o.savedAt=new Date().toISOString();
   if(photo&&photo.du){o.photo=photo.du;o.pw=photo.w;o.ph=photo.h}return o};
 const fill=o=>{txtManual=false;suiviOk=!!o.suivi;["lieu","coul"].forEach(k=>$(k).value="");$("dfmt").value="full";$("f").reset();$("par").value="";$("sexe").value="";FIELDS.forEach(k=>{if(typeof o[k]==="string")$(k).value=o[k]});
@@ -487,7 +487,7 @@ function openSuivi(){const w=window.open(suiviUrl(),"_blank");if(!w){say("Le for
   suiviOk=true;$("st1").classList.remove("go");$("st1").classList.add("ok");$("st2").classList.add("go");render();say("👉 Cliquez « Envoyer » dans le formulaire, puis revenez ici pour l'étape 2 : le mail.")}
 $("bMail").addEventListener("click",e=>{if(!suiviOk){e.preventDefault();say("🔒 D'abord l'étape 1 : ajoutez la gravure au suivi Excel.",true);return}
   $("st2").classList.remove("go");$("st2").classList.add("ok");$("st3").classList.add("on");setTimeout(()=>say("✅ Terminé ! Le mail JS Gravure est ouvert."),400)});
-$("bLigne").addEventListener("click",openSuivi);
+$("bLigne").addEventListener("click",()=>{if(window.PFBG&&PFBG.ready&&!PFBG.acc()){PFBG.login(m=>{say(m);try{pfbLbl()}catch(_){}});return}say("⏳ Connexion à contact@ en cours… recliquez dans 2 secondes.")});
 $("bReset").addEventListener("click",()=>{delId=null;$("dlgTxt").textContent="Commencer un nouveau bon ? Le bon en cours reste dans le registre s'il a été enregistré.";$("dYes").textContent="Oui, nouveau bon";$("dlg").classList.add("on")});
 $("dNo").addEventListener("click",()=>$("dlg").classList.remove("on"));
 $("dYes").addEventListener("click",()=>{if(delId){const id=delId;delId=null;$("dlg").classList.remove("on");setLoc(loc().filter(r=>r.id!==id));rows=loc();if(curId===id)curId=null;renderReg();say("Bon retiré du registre.");return}
@@ -497,7 +497,7 @@ $("date").value=today();$("dfmt").value="full";render();renderReg();
 
 
 const pfbGo=()=>PFBG.ready&&PFBG.acc();
-const pfbLbl=()=>{if(pfbGo()){if(pfbSt)return;$("bLigne").textContent="⚡ Tout envoyer : mail à JS Gravure + suivi Excel";$("st2").style.display="none";$("n1")&&($("n1").textContent="")}};setTimeout(pfbLbl,2500);setTimeout(pfbLbl,6000);
+const pfbLbl=()=>{if(pfbGo()){if(pfbSt)return;$("bLigne").textContent="⚡ Envoyer à JS Gravure + noter dans le suivi";$("st2").style.display="none";$("n1")&&($("n1").textContent="")}};setTimeout(pfbLbl,2500);setTimeout(pfbLbl,6000);
 let pfbSt=null,pfbBusy=false,pfbKo=0;
 const pfbRow=()=>({"Défunt":defunt(),"Chargé":v("par"),"Étape":"●●●●○○  Chez JS Gravure","Commandée le":PFBG.xlDate(),"Cimetière":cimSuivi(),"Observation":obsSuivi()});
 async function pfbFin(){const nom=defunt();
@@ -509,11 +509,11 @@ async function pfbFin(){const nom=defunt();
 if($("bReset"))$("bReset").addEventListener("click",()=>{pfbSt=null;pfbBusy=false;pfbKo=0;setTimeout(pfbLbl,50)},true);
 $("bLigne").addEventListener("click",e=>{if(!pfbGo()||$("bLigne").disabled)return;e.preventDefault();e.stopImmediatePropagation();
  if(pfbSt==="done"){say("✅ Ce bon est déjà envoyé et noté. Pour un autre : 🆕 Nouveau bon.");return}if(pfbBusy)return;
- if(pfbSt==="xl"&&pfbKo>=2){window.open(suiviUrl(),"_blank");pfbSt="done";suiviOk=true;$("st1").classList.add("ok");$("st3").classList.add("on");say("👉 Le formulaire s'est ouvert : cliquez « Envoyer » dedans. Le mail, lui, est déjà parti.");return}
+ if(pfbSt==="xl"&&pfbKo>=2){say("⚠️ Le mail est parti, mais le suivi Excel ne répond pas. Fermez l'Excel s'il est ouvert, puis recliquez.",true);pfbKo=1;pfbBusy=false;return}
  pfbBusy=true;
  if(pfbSt==="xl"||pfbSt==="mail"){say("⏳ Écriture dans le suivi Excel…");pfbFin();return}
  say("⏳ Envoi en cours…");(async()=>{const nom=defunt();let dup=false;
-  try{dup=await PFBG.xlHas("DossiersGravures",nom)}catch(x){console.warn("xl",x);pfbBusy=false;say("⚠️ Suivi Excel injoignable : rien n'est parti. Le formulaire s'ouvre, cliquez Envoyer, puis l'étape 2.",true);$("st2").style.display="";openSuivi();return}
+  try{dup=await PFBG.xlHas("DossiersGravures",nom)}catch(x){console.warn("xl",x);pfbBusy=false;say("⚠️ Suivi Excel injoignable pour l'instant : rien n'est parti. Recliquez dans 1 minute.",true);return}
   if(dup&&!confirm(nom+" est déjà dans le suivi des gravures (dossier en cours).\n\nEnvoyer quand même un nouveau bon ?")){pfbBusy=false;say("Rien n'a été envoyé : "+nom+" est déjà dans le suivi.");return}
   let g;try{const m=window.__gm||{};const att=[{Name:`Gravure – ${nom}.docx`,ContentBytes:await PFBG.b64(buildDocx())}];if(photo&&photo.du)att.push({Name:`Photo – ${nom}.jpg`,ContentBytes:photo.du.split(",")[1]});
    let q;try{q=await PFBG.ask({to:CFG.graveurTo||"",subject:m.sub||"",text:m.body||"",attachments:att})}catch(_){pfbBusy=false;say("Envoi annulé : rien n'est parti et rien n'est noté.");return}
@@ -577,7 +577,7 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
  document.addEventListener("click",()=>setTimeout(()=>{const p=$("mPar")&&$("mPar").value;if(p)localStorage.setItem("pfb_par",p)},0))}catch(_){}
 }
 </script>
-<div id='pfbPrint'><h1>PF BURKHARD · BON DE GRAVURE</h1><p class='sub'>À remplir à la main · à remettre à JS Gravure</p><table><tr><td class='l'>Rempli par / date</td><td class=''></td></tr><tr><td class='l'>Défunt (Monsieur / Madame, Prénom NOM)</td><td class=''></td></tr><tr><td class='l'>Née (nom de naissance)</td><td class=''></td></tr><tr><td class='l'>Date de naissance / date de décès</td><td class=''></td></tr><tr><td class='l'>Cimetière de</td><td class=''></td></tr><tr><td class='l'>Sépulture, nom de la tombe</td><td class=''></td></tr><tr><td class='l'>Situation, rangée, numéro</td><td class=''></td></tr><tr><td class='l'>Où se fait la gravure</td><td class=''><span class='box'></span>Sur la tombe, au cimetière<span class='box'></span>Sur plaque, à l'atelier<span class='box'></span>Plaquette columbarium or 19 × 12</td></tr><tr><td class='l'>Couleur des lettres</td><td class=''><span class='box'></span>Or<span class='box'></span>Blanc</td></tr><tr><td class='l'>Dates</td><td class=''><span class='box'></span>Dates complètes<span class='box'></span>Années seules</td></tr><tr><td class='l'>À graver</td><td class=''><span class='box'></span>à gauche<span class='box'></span>au centre<span class='box'></span>à droite</td></tr><tr><td class='l'>Sous… / gravures déjà existantes</td><td class=''></td></tr><tr><td class='l'>Texte à graver</td><td class='big'></td></tr><tr><td class='l'>Esquisse, explication</td><td class='mid'></td></tr><tr><td class='l'>Devis et texte validés par la famille</td><td class=''><span class='box'></span>Oui, le ........................</td></tr></table></div>
+<div id='pfbPrint'><h1>PF BURKHARD · BON DE GRAVURE</h1><p class='sub'>À remplir à la main · à remettre à JS Gravure</p><table><tr><td class='l'>Rempli par / date</td><td class=''></td></tr><tr><td class='l'>Défunt (Monsieur / Madame, Prénom NOM)</td><td class=''></td></tr><tr><td class='l'>Née (nom de naissance)</td><td class=''></td></tr><tr><td class='l'>Date de naissance / date de décès</td><td class=''></td></tr><tr><td class='l'>Cimetière de</td><td class=''></td></tr><tr><td class='l'>Sépulture, nom de la tombe</td><td class=''></td></tr><tr><td class='l'>Situation, rangée, numéro</td><td class=''></td></tr><tr><td class='l'>Où se fait la gravure</td><td class=''><span class='box'></span>Sur la tombe, au cimetière<span class='box'></span>Sur plaque, à l'atelier<span class='box'></span>Plaquette columbarium or 19 × 12</td></tr><tr><td class='l'>Couleur des lettres / police</td><td class=''><span class='box'></span>Or<span class='box'></span>Blanc · police : ..................</td></tr><tr><td class='l'>Dates</td><td class=''><span class='box'></span>Dates complètes<span class='box'></span>Années seules</td></tr><tr><td class='l'>À graver</td><td class=''><span class='box'></span>à gauche<span class='box'></span>au centre<span class='box'></span>à droite</td></tr><tr><td class='l'>Sous… / gravures déjà existantes</td><td class=''></td></tr><tr><td class='l'>Texte à graver</td><td class='big'></td></tr><tr><td class='l'>Esquisse, explication</td><td class='mid'></td></tr></table></div>
 <script>
 (function(){
  const FS=[...document.querySelectorAll("#f > fieldset")];if(FS.length<4)return;
@@ -591,7 +591,7 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
   f.appendChild(n);
   n.addEventListener("click",e=>{if(e.target.closest(".pv"))go(i-1);else if(e.target.closest(".nx")){if(i<fs.length-1)go(i+1);else{const a=document.querySelector(".side .actions");if(a)a.scrollIntoView({behavior:"smooth",block:"center"});}}});});
  function go(i){cur=Math.max(0,Math.min(fs.length-1,i));seen.add(cur);G.forEach((g,j)=>g.forEach(f=>f.hidden=j!==cur));draw();scrollTo({top:0,behavior:"smooth"});const x=fs[cur].querySelector("input:not([type=hidden]),textarea");if(x&&!x.value)setTimeout(()=>x.focus({preventScroll:true}),250)}
- function draw(){document.getElementById("pfbCh").innerHTML=names.map((n,j)=>'<button type="button" data-g="'+j+'" class="'+(j===cur?"cur":seen.has(j)?"done":"")+'">'+(j+1)+" · "+n.trim()+"</button>").join("");
+ function draw(){document.getElementById("pfbCh").innerHTML=names.map((n,j)=>'<button type="button" data-g="'+j+'" class="'+(j===cur?"cur":seen.has(j)?"done":"")+'">'+(j!==cur&&seen.has(j)?"✓ ":"")+(j+1)+" · "+n.trim()+"</button>").join("");
   document.getElementById("pfbBar").style.width=((cur+1)/fs.length*100)+"%"}
  document.getElementById("pfbCh").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)go(+b.dataset.g)});
  document.getElementById("pfbCh") ;go(0);
@@ -610,7 +610,7 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
  async function rd(){const T=await tok(),H={Authorization:"Bearer "+T};const m=await fetch(UI+"?$select=id,eTag",{headers:H});
   if(m.status===404)return {l:[],e:null};if(!m.ok)throw new Error("lecture "+m.status);const e=(await m.json()).eTag;
   const r=await fetch(U,{headers:H,cache:"no-store"});if(!r.ok)throw new Error("lecture "+r.status);const l=await r.json();if(!Array.isArray(l))throw new Error("fichier illisible");return {l:l,e:e}}
- async function load(){try{list=(await rd()).l}catch(e){console.warn("dossiers",e);el("dosN").textContent="⚠️ Liste des dossiers indisponible pour l'instant (rien n'est perdu)";return}
+ async function load(){try{list=(await rd()).l}catch(e){console.warn("dossiers",e);el("dosN").innerHTML='<button type="button" id="dosLog" style="min-height:40px;padding:6px 14px;background:#0071e3;color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer">🔑 Reconnecter contact@ pour retrouver les défunts</button>';el("dosLog").onclick=()=>PFBG.login(m=>{el("dosN").textContent=m;if(PFBG.acc())load()});return}
   el("dosL").innerHTML=list.map(d=>'<option value="'+lab(d).replace(/"/g,"&quot;")+'">').join("");el("dosN").textContent=list.length+" dossier"+(list.length>1?"s":"")+" déjà saisi"+(list.length>1?"s":"")}
  function fill(d){for(const k in MAP){const x=el(MAP[k]);if(x&&d[k]){x.value=d[k];x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}))}}
   el("dosN").textContent="✅ "+(d.prenom||"")+" "+(d.nom||"").toUpperCase()+" : rempli"}
@@ -630,5 +630,5 @@ try{const P=localStorage.getItem("pfb_par");if(P){if($("mPar")&&!$("mPar").value
 function put(id,v){var e=document.getElementById(id);if(e&&!e.value&&v){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}}
 setTimeout(function(){[["prenom","nom"],["mPrenom","mNom"],["uPrenom","uNom"]].forEach(function(a){put(a[0],o.p);put(a[1],o.n)})},700)})();
 </script>
-<script>/*PFGO*/(function(){var GO={"Monsieur ou Madame":"sexe","Nom et prénom du défunt":function(){return document.getElementById(document.getElementById("prenom").value?"nom":"prenom")},"Où se fait la gravure":"lieu","Cimetière":"cim","Couleur des lettres":"coul","Rempli par":"par","Position à graver choisie":function(){return document.querySelector("input[name=pos]")},"Texte à graver":"texte","Devis et texte validés":"famOk","Dates de naissance et de décès":function(){return document.getElementById(document.getElementById("dn").value?"dd":"dn")}};document.addEventListener("click",function(ev){var li=ev.target.closest&&ev.target.closest("#ck li");if(!li||li.classList.contains("ok"))return;var k=GO[li.textContent.trim()];if(!k)return;var el=typeof k==="function"?k():document.getElementById(k);if(!el)return;var box=(el.type==="hidden"||el.type==="checkbox")?(el.closest(".full,div")||el):el;box.scrollIntoView({behavior:"smooth",block:"center"});box.classList.remove("pfgo");void box.offsetWidth;box.classList.add("pfgo");setTimeout(function(){var f=el.type==="hidden"?box.querySelector("button,input:not([type=hidden])"):el;try{f.focus({preventScroll:true})}catch(_){}},350)})})();</script>
+<script>/*PFGO*/(function(){var GO={"Monsieur ou Madame":"sexe","Nom et prénom du défunt":function(){return document.getElementById(document.getElementById("prenom").value?"nom":"prenom")},"Où se fait la gravure":"lieu","Cimetière":"cim","Couleur des lettres":"coul","Rempli par":"par","Position à graver choisie":function(){return document.querySelector("input[name=pos]")},"Texte à graver":"texte","Dates de naissance et de décès":function(){return document.getElementById(document.getElementById("dn").value?"dd":"dn")}};document.addEventListener("click",function(ev){var li=ev.target.closest&&ev.target.closest("#ck li");if(!li||li.classList.contains("ok"))return;var k=GO[li.textContent.trim()];if(!k)return;var el=typeof k==="function"?k():document.getElementById(k);if(!el)return;var fsx=el.closest("fieldset");if(fsx&&fsx.hidden){var all=[].slice.call(document.querySelectorAll("#f > fieldset"));var gi=all.indexOf(fsx)<2?0:1;var cb=document.querySelector("#pfbCh [data-g=\""+gi+"\"]");if(cb)cb.click()}var box=(el.type==="hidden"||el.type==="checkbox")?(el.closest(".full,div")||el):el;box.scrollIntoView({behavior:"smooth",block:"center"});box.classList.remove("pfgo");void box.offsetWidth;box.classList.add("pfgo");setTimeout(function(){var f=el.type==="hidden"?box.querySelector("button,input:not([type=hidden])"):el;try{f.focus({preventScroll:true})}catch(_){}},350)})})();</script>
 </body></html>

@@ -351,7 +351,7 @@ const fill=o=>{suiviOk=!!o.suivi;$("f").reset();FIELDS.forEach(k=>$(k).value=typ
 const RK="burkhard-keskastel-registre";
 const loc=()=>{try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}};
 const setLoc=a=>{try{localStorage.setItem(RK,JSON.stringify(a.slice(0,300)));return true}catch(e){try{localStorage.setItem(RK,JSON.stringify(a.slice(0,300).map(r=>({...r,photo:undefined}))));return true}catch(_){return false}}};
-async function saveReg(){const o=collect();const id=curId||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const a=loc().filter(r=>r.id!==id);a.unshift({...o,id});const ok=setLoc(a);if(ok){curId=id;rows=loc();renderReg()}return ok}
+async function saveReg(){try{window.pfbBrouillonFini&&window.pfbBrouillonFini()}catch(e){}const o=collect();const id=curId||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const a=loc().filter(r=>r.id!==id);a.unshift({...o,id});const ok=setLoc(a);if(ok){curId=id;rows=loc();renderReg()}return ok}
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderReg(){const q=v("q").toLowerCase();setTimeout(render,0);
  const list=rows.filter(r=>!q||[r.defunt,r.cimetiere,r.par].join(" ").toLowerCase().includes(q));
@@ -432,6 +432,7 @@ window.pfbBlank=function(name){const f=$("f");const snap=[...f.querySelectorAll(
  say("🖨️ Bon vierge téléchargé : ouvrez-le dans Word, puis Imprimer.")};
 try{const P=localStorage.getItem("pfb_par");if(P&&$("par")&&!$("par").value){$("par").value=P;render()}
  $("f").addEventListener("click",()=>setTimeout(()=>{const p=$("par")&&$("par").value;if(p)localStorage.setItem("pfb_par",p)},0))}catch(_){}
+window.pfbCollect=collect;window.pfbFill=fill;
 }
 </script>
 <script>
@@ -471,4 +472,20 @@ setTimeout(function(){[["prenom","nom"],["mPrenom","mNom"],["uPrenom","uNom"]].f
  var cb=function(t){var b=[].slice.call(document.querySelectorAll("button")).find(function(x){return x.textContent.trim()===t});if(b)b.click()};
  setTimeout(function(){(d.c||[]).forEach(cb);var S=d.s||{};Object.keys(S).forEach(function(k){sv(k==="time"?document.querySelector("input[type=time]"):document.getElementById(k),S[k])});
   setTimeout(function(){(d.c2||[]).forEach(cb);(d.pj||[]).forEach(function(v){var c=document.querySelector('input[name=pj][value="'+v+'"]');if(c&&!c.checked)c.click()})},300)},800)})();</script><script>/*PFGO*/(function(){var GO={"Rempli par":"par","Monsieur ou Madame":"sexe","Nom et prénom du défunt":function(){return document.getElementById(document.getElementById("prenom").value?"nom":"prenom")},"Cimetière":"cim","Date de l'ouverture":"dInt","Prestation choisie":"presta","Nouvelle concession : oui ou non":"conc"};document.addEventListener("click",function(ev){var li=ev.target.closest&&ev.target.closest("#ck li");if(!li||li.classList.contains("ok"))return;var k=GO[li.textContent.trim()];if(!k)return;var el=typeof k==="function"?k():document.getElementById(k);if(!el)return;var box=(el.type==="hidden"||el.type==="checkbox")?(el.closest(".full,div")||el):el;box.scrollIntoView({behavior:"smooth",block:"center"});box.classList.remove("pfgo");void box.offsetWidth;box.classList.add("pfgo");setTimeout(function(){var f=el.type==="hidden"?box.querySelector("button,input:not([type=hidden])"):el;try{f.focus({preventScroll:true})}catch(_){}},350)})})();</script>
+<script>/* PFB brouillon auto v1 : la saisie est gardée sur cet appareil 7 jours */
+(function(){try{var P=location.pathname.split("/").pop().replace(/\.html$/,"")||"page",DK="burkhard-brouillon-"+P;
+function kk(s){return String(s||"").toLowerCase().trim().split(/\s+/).filter(Boolean).sort().join(" ")}
+var q=kk(new URLSearchParams(location.search).get("defunt")),b=null,sent=false,tm;
+try{b=JSON.parse(localStorage.getItem(DK)||"null")}catch(e){}
+function bandeau(){var d=document.createElement("div");d.id="pfbBr";d.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9998;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:10px 14px;background:#e8f2ff;color:#0b3d91;border-radius:12px;font:600 15px -apple-system,system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between";
+d.innerHTML='<span>📝 Brouillon repris (saisie non envoyée)</span><button type="button" style="min-height:36px;padding:4px 12px;border:0;border-radius:10px;background:#fff;color:#0b3d91;font-weight:700;cursor:pointer">Repartir de zéro</button>';
+d.querySelector("button").onclick=function(){try{localStorage.removeItem(DK)}catch(e){}location.reload()};document.body.appendChild(d)}
+if(b&&b.o&&Date.now()-b.t<7*864e5&&(!q||kk(b.o.defunt)===q||kk(b.q)===q)){setTimeout(function(){try{window.pfbFill(b.o);bandeau()}catch(e){console.warn("brouillon",e)}},900)}
+function sv(){if(sent)return;clearTimeout(tm);tm=setTimeout(function(){try{var o=window.pfbCollect();var s=JSON.stringify({t:Date.now(),q:q,o:o});
+if(s.length>1500000){for(var k in o){if(typeof o[k]==="string"&&o[k].length>20000)delete o[k];else if(o[k]&&typeof o[k]==="object"&&JSON.stringify(o[k]).length>20000)delete o[k]}s=JSON.stringify({t:Date.now(),q:q,o:o})}
+localStorage.setItem(DK,s)}catch(e){}},400)}
+var f=document.getElementById("f");f.addEventListener("input",function(){sent=false;sv()});f.addEventListener("change",sv);
+window.pfbBrouillonFini=function(){sent=true;clearTimeout(tm);try{localStorage.removeItem(DK)}catch(e){}var d=document.getElementById("pfbBr");if(d)d.remove()};
+}catch(e){console.warn("brouillon",e)}})();
+</script>
 </body></html>

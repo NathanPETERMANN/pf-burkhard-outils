@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>PF BURKHARD – nouvelle adresse</title>
+<script>
+/* Ancienne adresse : envoie vers https://pf-burkhard.github.io/pf-burkhard-outils/ (même page),
+   en emportant les réglages et brouillons de cet appareil (clés pfb_… / burkhard-…). */
+(function(){var d={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(pfb_|burkhard-)/.test(k)){d[k]=localStorage.getItem(k);n++;}}}catch(e){}
+var p=location.pathname.replace(/^\/pf-burkhard-outils/,"")||"/";
+var cible="https://pf-burkhard.github.io/pf-burkhard-outils"+p+location.search;
+cible+=n?"#reprise="+btoa(unescape(encodeURIComponent(JSON.stringify(d)))):location.hash;
+location.replace(cible);})();
+</script></head>
+<body style="font-family:-apple-system,system-ui,sans-serif;background:#f5f5f7;text-align:center;padding:80px 20px">
+<p style="font-size:20px">L'application PF BURKHARD a changé d'adresse.</p>
+<p><a href="https://pf-burkhard.github.io/pf-burkhard-outils/" style="color:#0071e3">pf-burkhard.github.io/pf-burkhard-outils</a></p>
+</body></html>
